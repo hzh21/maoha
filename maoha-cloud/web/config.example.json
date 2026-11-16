@@ -1,0 +1,18 @@
+{
+  "token": "REPLACE_WITH_YOUR_TOKEN",
+  "relay": { "host": "127.0.0.1", "port": 10003 },
+  "devices": [
+    {
+      "id": "AAAAA-BBBBB-CCCCC-DDDDD",
+      "name": "客厅猫哈",
+      "room": "客厅",
+      "note": "6818 桥接"
+    },
+    {
+      "id": "EEEEE-FFFFF-GGGGG-HHHHH",
+      "name": "厨房猫哈",
+      "room": "厨房",
+      "note": "is-s10 网关，暂未上线"
+    }
+  ]
+}

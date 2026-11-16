@@ -1,0 +1,47 @@
+[Unit]
+Description=Maoha device bridge (relay <-> local hub)
+Documentation=https://example.invalid/maoha-cloud
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=maoha
+Group=maoha
+WorkingDirectory=/opt/maoha-cloud
+
+# 按实际地址改：--relay 你的VPS:10003，--hub 猫哈主机局域网地址
+# --auto-id 会在启动时用 UDP 18009 自动取 deviceId，也可直接写 --device-id
+#
+# 如果这台机器装了 Clash/mihomo 的 TUN 模式，建议再加 --fwmark 0x80000：
+# 代理链路对长连接不友好（心跳会成片积压），打上代理防环用的 mark 就能
+# 走 main 表直连中继。注意设 SO_MARK 需要 root 或 CAP_NET_ADMIN。
+ExecStart=/usr/bin/python3 /opt/maoha-cloud/bridge.py \
+    --relay 1.2.3.4:10003 \
+    --hub 192.168.2.50 \
+    --auto-id
+
+# 桥接是纯转发，重启总是安全的
+Restart=always
+RestartSec=5
+# 断开后不要疯狂重连
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=maoha-bridge
+
+# 只需要网络权限
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

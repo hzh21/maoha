@@ -1,0 +1,6 @@
+# 二进制产物禁止换行转换，否则签名会失效
+*.apk binary
+*.dex binary
+*.jar binary
+*.zip binary
+*.png binary

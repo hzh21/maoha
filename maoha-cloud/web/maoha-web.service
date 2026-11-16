@@ -1,0 +1,22 @@
+[Unit]
+Description=Maoha Web Console (HTTP 8080, 与 10003 中继配套)
+Documentation=https://github.com/-
+After=network-online.target maoha-relay.service
+Wants=network-online.target
+# 中继没起来时页面上什么都读不到，所以声明顺序依赖
+Requires=maoha-relay.service
+
+[Service]
+Type=simple
+User=user
+Group=user
+WorkingDirectory=/home/user/maoha-web
+ExecStart=/usr/bin/python3 /home/user/maoha-web/server.py --port 8080
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

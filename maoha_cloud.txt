@@ -1,0 +1,9 @@
+1.2.3.4:10003
+
+# ↑ 第一行是生效的地址，格式 host:port；只写 host 则端口默认 10003
+# 以 # 开头的行都会被跳过，随便写注释
+# 删掉第一行或留空 -> 回落到官方 zn1.maoha.com:10003
+#
+# 推荐同时放一份到 App 私有目录（无需存储权限，最稳）：
+#   /sdcard/Android/data/com.maoha.controller/files/maoha_cloud.txt
+# 改完直接杀 App 重开即可，不用重装。

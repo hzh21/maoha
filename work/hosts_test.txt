@@ -1,0 +1,2 @@
+# Maoha mesh hosts, one IP per line
+# 100.64.0.5

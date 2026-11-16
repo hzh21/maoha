@@ -1,0 +1,46 @@
+# ---------- 真实配置：含访问码与 deviceId，不入库 ----------
+maoha-cloud/web/config.json
+maoha-cloud/web/config.prod.json
+
+# ---------- 凭据 ----------
+tools/askpass.bat
+tools/askpass_admin.bat
+tools/known_hosts
+*.keystore
+*.jks
+.workbuddy/
+.devtmp/
+
+# ---------- 工具链与构建产物（1GB+，可再生成） ----------
+work/adb/
+work/tools/
+work/decoded/
+work/dexout/
+work/javaout/
+work/javasrc/
+work/parts/
+work/apk_raw/
+work/backup/
+work/roundtrip/
+work/roundtrip2/
+work/verify3/
+*.apk
+*.apk.idsig
+*.jar
+*.zip
+*.dex
+*.png
+*.log
+
+# 例外：改造后的成品，直接入库方便安装
+!com.maoha.controller.mesh.apk
+
+# 设备状态快照（含 deviceId / 密码 / 内网地址 / MAC，纯本地调试产物）
+work/snapshot.json
+
+# ---------- 运行时垃圾 ----------
+__pycache__/
+*.pyc
+*.pyo
+.probe.json
+web.log

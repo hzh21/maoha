@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>猫哈控制台</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-title" content="猫哈">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔌</text></svg>">
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login" class="login hide">
+  <div class="login-box">
+    <div class="logo">🐱</div>
+    <h1>猫哈控制台</h1>
+    <p class="muted">输入访问码以连接你的插座</p>
+    <input id="token" type="password" inputmode="text" autocomplete="current-password"
+           placeholder="访问码" autofocus>
+    <button id="login-btn" class="btn primary wide">进入</button>
+    <p id="login-err" class="err"></p>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div id="app" class="app hide">
+
+  <header class="topbar">
+    <div class="dev">
+      <select id="dev-select" class="dev-select"></select>
+      <div class="dev-sub">
+        <span id="dot" class="dot off"></span>
+        <span id="dev-state">连接中…</span>
+      </div>
+    </div>
+    <button id="refresh" class="icon-btn" title="刷新" aria-label="刷新">⟳</button>
+  </header>
+
+  <main>
+    <!-- 控制 -->
+    <section id="tab-ctrl" class="tab active">
+      <div class="hero">
+        <button id="power" class="power" aria-pressed="false">
+          <span class="power-ring"></span>
+          <span class="power-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none">
+              <path d="M12 3.2v8.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M7.2 6.4a8.2 8.2 0 1 0 9.6 0" stroke="currentColor"
+                    stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="power-text" id="power-text">关</span>
+        </button>
+        <div class="hero-meta">
+          <div class="watt" id="watt">— <small>W</small></div>
+          <div class="muted" id="watt-note">实时功率</div>
+        </div>
+      </div>
+
+      <div class="quick">
+        <button class="qcard" id="btn-light" aria-pressed="false">
+          <span class="qico">🌙</span>
+          <span class="qlabel">小夜灯</span>
+          <span class="qstate" id="light-state">关</span>
+        </button>
+        <button class="qcard" id="btn-info">
+          <span class="qico">📄</span>
+          <span class="qlabel">设备信息</span>
+          <span class="qstate">查看</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="kv col">
+          <div><span class="muted">开关状态</span><b id="s-state">—</b></div>
+          <div><span class="muted">实时功率</span><b id="s-watt">—</b></div>
+          <div><span class="muted">小夜灯</span><b id="s-light">—</b></div>
+        </div>
+      </div>
+
+      <p class="tip" id="ctrl-tip"></p>
+    </section>
+
+    <!-- 数据 -->
+    <section id="tab-data" class="tab">
+      <div class="card">
+        <div class="card-h">24 小时亮度 <span class="muted small" id="bright-ts"></span></div>
+        <div class="bars" id="bright-bars"></div>
+        <div class="muted small" id="bright-note"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">电量记录 <span class="muted small">0x4B · 268 字节</span></div>
+        <div class="u32" id="energy-u32"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">温湿度记录 <span class="muted small">0x49</span></div>
+        <div class="u32" id="climate-u32"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">人体感应 <span class="muted small">0x32</span></div>
+        <div class="u32" id="pir-u32"></div>
+      </div>
+
+      <p class="tip">未标注单位的数值为设备原始字段。固件没有对外文档，
+        Web 端只做原样呈现并标出其中的时间戳，不做臆测换算。</p>
+    </section>
+
+    <!-- 设置 -->
+    <section id="tab-set" class="tab">
+      <div class="card">
+        <div class="card-h">设备信息</div>
+        <div class="kv col">
+          <div><span class="muted">名称</span><b id="i-name">—</b></div>
+          <div><span class="muted">设备 ID</span><b class="mono" id="i-id">—</b></div>
+          <div><span class="muted">IP</span><b class="mono" id="i-ip">—</b></div>
+          <div><span class="muted">MAC</span><b class="mono" id="i-mac">—</b></div>
+          <div><span class="muted">WiFi 名称</span><b id="i-ssid">—</b></div>
+          <div><span class="muted">固件日期</span><b id="i-fw">—</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">开关项</div>
+        <label class="row"><span>来电自启</span>
+          <input type="checkbox" id="set-boot" class="switch"></label>
+        <label class="row"><span>广告拦截</span>
+          <input type="checkbox" id="set-adblock" class="switch"></label>
+      </div>
+
+      <div class="card danger-card">
+        <div class="card-h">危险操作</div>
+        <p class="muted small">重启会断开局域网连接。实测重启后设备可能丢失 WiFi 配置，
+          需要重新配网，请确认你人在设备旁边再操作。</p>
+        <button class="btn danger wide" id="btn-reboot">重启设备</button>
+      </div>
+    </section>
+
+    <!-- 高级 -->
+    <section id="tab-raw" class="tab">
+      <div class="card">
+        <div class="card-h">原始命令</div>
+        <p class="muted small">输入完整指令（含 8 字节头），例如读开关
+          <code>0900000000000000</code>。高级用户使用，出错自负。</p>
+        <textarea id="raw-hex" rows="3" spellcheck="false"
+                  placeholder="0900000000000000"></textarea>
+        <button class="btn primary wide" id="btn-raw">发送</button>
+        <pre id="raw-out" class="out"></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-h">常用指令</div>
+        <div class="chips" id="raw-presets"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="ctrl" class="active">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M7 6.2a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      控制</button>
+    <button data-tab="data">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      数据</button>
+    <button data-tab="set">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.6v2.2M12 19.2v2.2M21.4 12h-2.2M4.8 12H2.6M18.6 5.4l-1.6 1.6M7 17l-1.6 1.6M18.6 18.6L17 17M7 7L5.4 5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      设置</button>
+    <button data-tab="raw">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7l4 5-4 5M12 17h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      高级</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
